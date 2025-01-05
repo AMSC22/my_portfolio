@@ -1,0 +1,17 @@
+{
+  "files": {
+    "main.css": "/static/css/main.823bbe4e.css",
+    "main.js": "/static/js/main.135e4284.js",
+    "static/media/logo.webp": "/static/media/logo.3631b62569831959c8e4.webp",
+    "static/media/portfolio.webp": "/static/media/portfolio.e7cd7b9db1767835f76b.webp",
+    "static/media/profil.jpg": "/static/media/profil.a39f324df1584f7bd6f4.jpg",
+    "static/media/futura medium bt.ttf": "/static/media/futura medium bt.4e762c29ef7b44ca51cb.ttf",
+    "index.html": "/index.html",
+    "main.823bbe4e.css.map": "/static/css/main.823bbe4e.css.map",
+    "main.135e4284.js.map": "/static/js/main.135e4284.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.823bbe4e.css",
+    "static/js/main.135e4284.js"
+  ]
+}

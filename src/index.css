@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'Futura';
+  src: rel="preload" url('./assets/fonts/futura\ medium\ bt.ttf') format('truetype');
+}
+body {
+  font-family: 'Futura', sans-serif;
+}
