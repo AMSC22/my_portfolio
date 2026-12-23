@@ -99,5 +99,27 @@ export const PROFILE = {
       summaryFr: 'Développement d’une serre agricole automatisée pilotée par Arduino et interface Python.',
       summaryEn: 'Built an automated smart greenhouse controlled via Arduino sensors and a Python interface.',
     },
+    {
+      period: 'Août – oct. 2020',
+      periodEn: 'Aug – Oct 2020',
+      org: 'Appstech',
+      titleFr: 'Stage 2 — Python, Data Science & plateforme de prédiction boursière',
+      titleEn: 'Internship 2 — Python, Data Science & stock market forecasting platform',
+      summaryFr:
+        'Approfondissement en Python et Data Science, et conception d’une plateforme de prédiction des marchés boursiers reposant sur les séries chronologiques.',
+      summaryEn:
+        'Built skills in Python and Data Science, designing a stock market forecasting platform using time series.',
+    },
+    {
+      period: 'Août – nov. 2019',
+      periodEn: 'Aug – Nov 2019',
+      org: 'Appstech',
+      titleFr: 'Stage 1 — UX/UI design & intégration web (HTML, CSS, JavaScript)',
+      titleEn: 'Internship 1 — UX/UI design & web fundamentals (HTML, CSS, JavaScript)',
+      summaryFr:
+        'Apprentissage du UX/UI design, HTML, CSS et JavaScript avec les stagiaires, et conception d’une interface UX/UI prévue pour une entreprise.',
+      summaryEn:
+        'Trained in UX/UI design, HTML, CSS, and JavaScript alongside fellow interns, designing a UX/UI interface intended for a company.',
+    },
   ],
 };

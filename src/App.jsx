@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar';
+import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
 import ProjectDetailPage from './pages/ProjectDetailPage';
 
@@ -28,9 +29,7 @@ export default function App() {
           <Route path="/" element={<HomePage lang={lang} />} />
           <Route path="/projects/:slug" element={<ProjectDetailPage lang={lang} />} />
         </Routes>
-        <footer className="border-t border-slate-200 dark:border-slate-900 py-8 text-center font-mono text-xs text-slate-500">
-          Azangmo Cédric · React + Vite · github.com/amsc22
-        </footer>
+        <Footer lang={lang} setLang={setLang} />
       </div>
     </BrowserRouter>
   );
