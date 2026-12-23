@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Github, Star, ExternalLink, RefreshCw } from 'lucide-react';
+import { Github, Star, ExternalLink, RefreshCw, Globe } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 
-export default function GithubRepos({ lang }) {
+export default function GithubRepos({ lang, onReposLoaded }) {
   const [repos, setRepos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -14,18 +14,29 @@ export default function GithubRepos({ lang }) {
       try {
         setLoading(true);
         const res = await fetch(
-          `https://api.github.com/users/${PROFILE.handle}/repos?sort=updated&per_page=12`
+          `https://api.github.com/users/${PROFILE.handle}/repos?sort=updated&per_page=100`
         );
         if (!res.ok) throw new Error('GitHub API error');
         const data = await res.json();
 
         const filtered = data
           .filter((repo) => !repo.fork)
-          .slice(0, 6);
+          .map((repo) => ({
+            id: repo.id,
+            name: repo.name,
+            html_url: repo.html_url,
+            homepage: repo.homepage || null,
+            description: repo.description,
+            language: repo.language,
+            stargazers_count: repo.stargazers_count,
+          }));
 
         if (isMounted) {
           setRepos(filtered);
           setError('');
+          if (typeof onReposLoaded === 'function') {
+            onReposLoaded(filtered);
+          }
         }
       } catch {
         if (isMounted) {
@@ -44,7 +55,7 @@ export default function GithubRepos({ lang }) {
     return () => {
       isMounted = false;
     };
-  }, [lang]);
+  }, [lang, onReposLoaded]);
 
   return (
     <section id="github" className="space-y-6">
@@ -89,19 +100,21 @@ export default function GithubRepos({ lang }) {
 
       {!loading && !error && (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {repos.map((repo) => (
-            <a
+          {repos.slice(0, 6).map((repo) => (
+            <div
               key={repo.id}
-              href={repo.html_url}
-              target="_blank"
-              rel="noreferrer"
               className="group flex flex-col justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/50 p-4 hover:-translate-y-1 hover:border-emerald-500/50 transition"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-mono text-sm font-semibold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition truncate">
+                  <a
+                    href={repo.html_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono text-sm font-semibold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition truncate"
+                  >
                     {repo.name}
-                  </h3>
+                  </a>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-emerald-500" />
                 </div>
                 <p className="mt-2 line-clamp-2 text-xs text-slate-600 dark:text-slate-400">
@@ -112,14 +125,35 @@ export default function GithubRepos({ lang }) {
                 </p>
               </div>
 
-              <div className="mt-4 flex items-center justify-between font-mono text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="mt-4 flex items-center justify-between gap-2 font-mono text-[11px] text-slate-500 dark:text-slate-400">
                 <span>{repo.language || 'Code'}</span>
-                <span className="inline-flex items-center gap-1">
-                  <Star className="h-3 w-3 text-amber-400" />
-                  {repo.stargazers_count}
-                </span>
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex items-center gap-1">
+                    <Star className="h-3 w-3 text-amber-400" />
+                    {repo.stargazers_count}
+                  </span>
+                  {repo.homepage && (
+                    <a
+                      href={repo.homepage}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-sky-600 dark:text-sky-400 hover:underline"
+                    >
+                      <Globe className="h-3 w-3" />
+                      {lang === 'fr' ? 'Démo' : 'Demo'}
+                    </a>
+                  )}
+                  <a
+                    href={repo.html_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-emerald-600 dark:text-emerald-400 hover:underline"
+                  >
+                    {lang === 'fr' ? 'Code →' : 'Code →'}
+                  </a>
+                </div>
               </div>
-            </a>
+            </div>
           ))}
         </div>
       )}

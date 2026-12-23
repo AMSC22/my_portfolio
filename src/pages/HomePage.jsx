@@ -11,6 +11,7 @@ import {
   Send,
   MessageCircle,
 } from 'lucide-react';
+import { useGithubRepoLinks } from '../hooks/useGithubRepoLinks';
 import { PROFILE } from '../data/profile';
 import { CATEGORIES, PROJECTS } from '../data/projects';
 import QuickPreviewDrawer from '../components/QuickPreviewDrawer';
@@ -26,6 +27,7 @@ export default function HomePage({ lang }) {
   const [formStatus, setFormStatus] = useState({ type: '', text: '' });
   const [isSending, setIsSending] = useState(false);
   const [formSent, setFormSent] = useState(false);
+  const { findRepoUrl } = useGithubRepoLinks();
 
   const filteredProjects =
     activeCategory === 'all'
@@ -91,7 +93,7 @@ export default function HomePage({ lang }) {
   const whatsappText = encodeURIComponent(
     lang === 'fr'
       ? 'Bonjour Cédric, je vous contacte depuis votre portfolio.'
-      : 'Hello Cédric, I am reaching out from your portfolio.'
+      : 'Hello Cedric, I am reaching out from your portfolio.'
   );
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${whatsappText}`;
 
@@ -264,52 +266,80 @@ export default function HomePage({ lang }) {
         </div>
 
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {filteredProjects.map((project) => (
-            <article
-              key={project.slug}
-              className="group flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/50 p-5 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-emerald-500/10 hover:border-emerald-500/50 transition duration-300"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs uppercase text-emerald-600 dark:text-emerald-400">{project.category}</span>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedProject(project)}
-                    className="inline-flex items-center gap-1 rounded-md border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+        {filteredProjects.map((project) => {
+        const resolvedRepoUrl =
+          project.repoUrl || findRepoUrl(project.repoKeywords || []);
+
+        return (
+          <article
+            key={project.slug}
+            className="group flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/50 p-5 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-emerald-500/10 hover:border-emerald-500/50 transition duration-300"
+          >
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs uppercase text-emerald-600 dark:text-emerald-400">
+                  {project.category}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(project)}
+                  className="inline-flex items-center gap-1 rounded-md border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                  {lang === 'fr' ? 'Aperçu' : 'Preview'}
+                </button>
+              </div>
+              <h3 className="mt-3 text-lg font-semibold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">
+                {lang === 'fr' ? project.titleFr : project.titleEn}
+              </h3>
+              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                {lang === 'fr' ? project.taglineFr : project.taglineEn}
+              </p>
+            </div>
+
+            <div className="mt-5 space-y-4">
+              <div className="flex flex-wrap gap-1.5">
+                {project.stack.slice(0, 4).map((tech) => (
+                  <span
+                    key={tech}
+                    className="rounded bg-slate-100 dark:bg-slate-950 px-2 py-0.5 font-mono text-[11px] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800"
                   >
-                    <Eye className="h-3.5 w-3.5" />
-                    {lang === 'fr' ? 'Aperçu' : 'Preview'}
-                  </button>
-                </div>
-                <h3 className="mt-3 text-lg font-semibold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">
-                  {lang === 'fr' ? project.titleFr : project.titleEn}
-                </h3>
-                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                  {lang === 'fr' ? project.taglineFr : project.taglineEn}
-                </p>
+                    {tech}
+                  </span>
+                ))}
               </div>
 
-              <div className="mt-5 space-y-4">
-                <div className="flex flex-wrap gap-1.5">
-                  {project.stack.slice(0, 4).map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded bg-slate-100 dark:bg-slate-950 px-2 py-0.5 font-mono text-[11px] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-medium">
                 <Link
                   to={`/projects/${project.slug}`}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600 dark:text-emerald-400 hover:text-emerald-500"
+                  className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 hover:text-emerald-500"
                 >
                   {lang === 'fr' ? 'Lire l’étude complète' : 'Read full case study'}
                   <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition" />
                 </Link>
+
+                {resolvedRepoUrl ? (
+                  <a
+                    href={resolvedRepoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs font-mono text-slate-700 dark:text-slate-300 hover:text-emerald-500 underline"
+                  >
+                    GitHub →
+                  </a>
+                ) : (
+                  <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500">
+                    {lang === 'fr'
+                      ? project.sourceStatus?.fr
+                      : project.sourceStatus?.en}
+                  </span>
+                )}
               </div>
-            </article>
-          ))}
+            </div>
+          </article>
+        );
+        })}
+
         </div>
 
         {/* GitHub Live Sync */}
